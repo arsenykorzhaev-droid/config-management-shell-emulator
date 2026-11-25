@@ -49,7 +49,7 @@ def get_nuget_dependencies(package_name, test_mode):
                 nuspec_xml = res.read().decode('utf-8')
             deps = re.findall(r'<dependency id="([^"]+)"', nuspec_xml)
             return list(set(deps))
-    except Exception as e:
+    except Exception:
         return []
 
 
@@ -84,19 +84,17 @@ def get_load_order(graph, node, visited=None, order=None):
         return order
     visited.add(node)
 
-    # Сначала обходим все зависимости
     for dep in graph.get(node, []):
         get_load_order(graph, dep, visited, order)
 
-    # Добавляем текущий пакет в конец (после его зависимостей)
     if node not in order:
         order.append(node)
     return order
 
 
 def main():
-    """Главная функция."""
-    parser = argparse.ArgumentParser(description="Порядок загрузки зависимостей")
+    """Главная функция приложения."""
+    parser = argparse.ArgumentParser(description="Порядок загрузки")
     parser.add_argument("--config", required=True, help="Путь к JSON")
     args = parser.parse_args()
 
