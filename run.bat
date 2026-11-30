@@ -1,2 +1,3 @@
 @echo off
-python src\main.py --config src\config.json
+.venv\Scripts\python.exe src\main.py --config src\config.json
+pause
