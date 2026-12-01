@@ -2,7 +2,6 @@ import argparse
 import sys
 import os
 
-# Добавляем папку src в путь, чтобы импорт работал корректно
 sys.path.append(os.path.dirname(__file__))
 from assembler import Assembler
 
@@ -24,18 +23,22 @@ def main():
         # 2. Переводим в промежуточное представление
         intermediate = asm.to_intermediate(program)
 
-        # 3. Выводим результат в режиме тестирования (требование Этапа 1)
+        # 3. Выводим результат в режиме тестирования
         if args.test:
             print("Промежуточное представление программы:")
             for cmd in intermediate:
                 print(f"{cmd['op'].upper()}: A={cmd['A']}, B={cmd['B']}, "
                       f"C={cmd['C']}, D={cmd['D']}")
+            print("\nБайтовый формат (Этап 2):")
 
-        # Заглушка для бинарного файла (полноценно реализуем на Этапе 2)
-        # Просто создаем пустой файл, чтобы CLI работал
+        # 4. Генерация машинного кода (Этап 2)
+        bytecode = asm.to_machine_code(intermediate, test_mode=args.test)
+
+        # 5. Сохранение в файл и вывод размера
         with open(args.output, "wb") as f:
-            pass
-        print(f"\nЗаглушка бинарного файла создана: {args.output}")
+            f.write(bytecode)
+
+        print(f"Размер бинарного файла: {len(bytecode)} байт.")
 
     except Exception as e:
         print(f"Ошибка: {e}")
