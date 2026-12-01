@@ -1,0 +1,21 @@
+# Заполняем массив (адреса 10, 11, 12)
+- op: load_const
+  b: 10
+  c: 999
+- op: load_const
+  b: 11
+  c: 888
+- op: load_const
+  b: 12
+  c: 777
+
+# Копируем массив (из 10->20, 11->21, 12->22)
+- op: read_mem
+  b: 20
+  c: 10
+- op: read_mem
+  b: 21
+  c: 11
+- op: read_mem
+  b: 22
+  c: 12
