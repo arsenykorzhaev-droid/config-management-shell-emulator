@@ -1,3 +1,4 @@
+
 import argparse
 import json
 import sys
@@ -20,16 +21,16 @@ def load_config(config_path):
 
 
 def get_nuget_dependencies(package_name, test_mode):
-    """Получает прямые зависимости пакета из NuGet."""
+    """Получает прямые зависимости (из файла или из API)."""
     if test_mode:
-        mock_data = {
-            "Newtonsoft.Json": ["System.Text.Json", "System.Runtime"],
-            "System.Text.Json": ["System.Memory"],
-            "System.Memory": ["System.Buffers"],
-            "System.Buffers": [],
-            "System.Runtime": []
-        }
-        return mock_data.get(package_name, [])
+        # Читаем из локального файла mock_repo.json
+        mock_path = os.path.join("tests", "mock_repo.json")
+        if os.path.exists(mock_path):
+            with open(mock_path, 'r', encoding='utf-8') as f:
+                mock_data = json.load(f)
+            return mock_data.get(package_name.upper(), [])
+        else:
+            return []
 
     base_url = "https://api.nuget.org/v3-flatcontainer"
     url = f"{base_url}/{package_name.lower()}/index.json"
@@ -103,6 +104,10 @@ def main():
     package = config.get("package_name", "")
 
     print(f"Анализ пакета: {package} (Глубина: {max_depth})")
+
+    if test_mode:
+        print("Внимание: Используется тестовый репозиторий (tests/mock_repo.json)")
+
     graph = build_dependency_graph(package, max_depth, test_mode)
 
     if ascii_tree:
