@@ -1,6 +1,17 @@
-_pycache_/
+# Python
+__pycache__/
 *.pyc
 *.pyo
+
+# Environments
+.venv/
+
+# IDEs
 .vscode/
 .idea/
+
+# Logs
 *.log
+
+# Project generated files
+out.bin
