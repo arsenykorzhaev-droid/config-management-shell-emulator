@@ -1,0 +1,14 @@
+- op: load_const
+  b: 317
+  c: 1017
+- op: read_mem
+  b: 861
+  c: 876
+- op: write_mem
+  b: 729
+  c: 61
+  d: 163
+- op: rotate_right
+  b: 825
+  c: 126
+  d: 588
