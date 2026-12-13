@@ -1,45 +1,39 @@
-import argparse
+"""Главный модуль программы."""
 import sys
-import os
-
-# Добавляем папку src в путь, чтобы импорт работал корректно
-sys.path.append(os.path.dirname(__file__))
 from assembler import Assembler
 
 
+def read_file(file_path: str) -> list:
+    """Читает файл и возвращает список строк."""
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            return [line.strip() for line in file if line.strip()]
+    except FileNotFoundError:
+        print(f"Файл не найден: {file_path}")
+        return []
+
+
 def main():
-    parser = argparse.ArgumentParser(description="УВМ Вариант 12 - Ассемблер")
-    parser.add_argument("--input", required=True, help="Путь к YAML файлу")
-    parser.add_argument("--output", required=True, help="Путь к бинарному файлу")
-    parser.add_argument("--test", action="store_true", help="Режим тестирования")
+    """Точка входа в программу."""
+    if len(sys.argv) < 2:
+        print("Использование: python main.py <файл_с_кодом>")
+        return
 
-    args = parser.parse_args()
+    file_path = sys.argv[1]
 
-    asm = Assembler()
+    instructions = read_file(file_path)
+
+    if not instructions:
+        return
+
+    assembler = Assembler()
 
     try:
-        # 1. Читаем YAML
-        program = asm.parse_yaml(args.input)
-
-        # 2. Переводим в промежуточное представление
-        intermediate = asm.to_intermediate(program)
-
-        # 3. Выводим результат в режиме тестирования (требование Этапа 1)
-        if args.test:
-            print("Промежуточное представление программы:")
-            for cmd in intermediate:
-                print(f"{cmd['op'].upper()}: A={cmd['A']}, B={cmd['B']}, "
-                      f"C={cmd['C']}, D={cmd['D']}")
-
-        # Заглушка для бинарного файла (полноценно реализуем на Этапе 2)
-        # Просто создаем пустой файл, чтобы CLI работал
-        with open(args.output, "wb") as f:
-            pass
-        print(f"\nЗаглушка бинарного файла создана: {args.output}")
-
-    except Exception as e:
-        print(f"Ошибка: {e}")
-        sys.exit(1)
+        bytecode = assembler.assemble(instructions)
+        print(f"Успешно собрано {len(bytecode)} байт.")
+        print(f"Результат: {bytecode}")
+    except ValueError as error:
+        print(f"Ошибка сборки: {error}")
 
 
 if __name__ == "__main__":
