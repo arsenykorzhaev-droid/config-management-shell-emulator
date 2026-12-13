@@ -1,29 +1,37 @@
-"""Модуль ассемблера."""
+import yaml
 
 
 class Assembler:
-    """Класс для преобразования инструкций в байт-код."""
+    """Класс ассемблера для перевода YAML в промежуточное представление."""
 
     def __init__(self):
-        """Инициализация ассемблера."""
+        """Инициализация кодов операций для Варианта 12."""
         self.opcodes = {
-            "MOV": 1,
-            "ADD": 2,
-            "SUB": 3,
-            "JMP": 4
+            "load_const": 141,
+            "read_mem": 86,
+            "write_mem": 82,
+            "rotate_right": 108
         }
 
-    def assemble(self, instructions: list) -> list:
-        """Преобразует список текстовых инструкций в байт-код."""
-        bytecode = []
-        for instruction in instructions:
-            parts = instruction.split()
-            if not parts:
-                continue
-            opcode_name = parts[0]
-            if opcode_name in self.opcodes:
-                opcode = self.opcodes[opcode_name]
-                bytecode.append(opcode)
-            else:
-                raise ValueError(f"Неизвестная инструкция: {opcode_name}")
-        return bytecode
+    def parse_yaml(self, filepath):
+        """Читает программу в формате YAML."""
+        with open(filepath, 'r', encoding='utf-8') as f:
+            return yaml.safe_load(f)
+
+    def to_intermediate(self, program):
+        """Преобразует YAML в промежуточное представление."""
+        intermediate = []
+        for instr in program:
+            op = instr.get('op')
+            if op not in self.opcodes:
+                raise ValueError(f"Неизвестная команда: {op}")
+
+            cmd = {
+                "op": op,
+                "A": self.opcodes[op],
+                "B": instr.get('b', 0),
+                "C": instr.get('c', 0),
+                "D": instr.get('d', 0)
+            }
+            intermediate.append(cmd)
+        return intermediate
