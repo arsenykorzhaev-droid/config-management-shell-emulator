@@ -41,23 +41,33 @@ class Assembler:
         bytecode = bytearray()
 
         for cmd in intermediate:
+            op = cmd['op']
             a_val = cmd['A']
             b_val = cmd['B']
             c_val = cmd['C']
             d_val = cmd['D']
 
-            combined = (
+            if op == "write_mem":
+                combined = (
+                    a_val |
+                    (b_val << 8) |
+                    (c_val << 22) |
+                    (d_val << 28)
+                )
+            else:
+                combined = (
                     a_val |
                     (b_val << 8) |
                     (c_val << 22) |
                     (d_val << 36)
-            )
+                )
+
             packed = combined.to_bytes(7, byteorder='little')
             bytecode.extend(packed)
 
             if test_mode:
                 print(
-                    f"{cmd['op']} (A={a_val}, B={b_val}, "
+                    f"{op} (A={a_val}, B={b_val}, "
                     f"C={c_val}, D={d_val}):"
                 )
                 hex_str = ", ".join([f"0x{b:02X}" for b in packed])

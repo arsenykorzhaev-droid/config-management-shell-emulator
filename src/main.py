@@ -27,15 +27,7 @@ def run_assembler(args):
     program = asm.parse_yaml(args.input)
     intermediate = asm.to_intermediate(program)
 
-    if args.test:
-        print("Промежуточное представление программы:")
-        for cmd in intermediate:
-            print(
-                f"{cmd['op'].upper()}: A={cmd['A']}, "
-                f"B={cmd['B']}, C={cmd['C']}, D={cmd['D']}"
-            )
-        print("\nБайтовый формат:")
-
+    print("Байтовый формат:")
     bytecode = asm.to_machine_code(
         intermediate, test_mode=args.test
     )
